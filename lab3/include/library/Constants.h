@@ -17,6 +17,12 @@ inline constexpr int kFourCenturyDivisor = 400;
 
 inline constexpr int kIsbn10Length = 10;
 inline constexpr int kIsbn13Length = 13;
+inline constexpr int kDaysPerDailyIssue = 1;
+inline constexpr int kDaysPerWeek = 7;
+inline constexpr int kDaysPerMonth = 30;
+inline constexpr int kDaysPerQuarter = 91;
+inline constexpr int kLongAudioMinutes = 600;
+inline constexpr int kMinutesPerHour = 60;
 inline constexpr int kIsbn10Modulus = 11;
 inline constexpr int kIsbn13Modulus = 10;
 inline constexpr int kIsbnCheckDigitX = 10;

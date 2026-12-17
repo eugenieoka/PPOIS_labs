@@ -8,6 +8,15 @@
 #include "library/core/LibraryDate.h"
 #include "library/core/Money.h"
 #include "library/core/PersonName.h"
+#include "library/catalog/Author.h"
+#include "library/catalog/AudioBook.h"
+#include "library/catalog/Book.h"
+#include "library/catalog/ElectronicResource.h"
+#include "library/catalog/Genre.h"
+#include "library/catalog/Periodical.h"
+#include "library/catalog/Publisher.h"
+#include "library/catalog/RareBook.h"
+
 
 namespace library::test {
 
@@ -42,6 +51,53 @@ inline ISBN isbn13() {
 
 inline ISBN isbn10() {
     return ISBN("0306406152");
+}
+
+inline Genre genre(const std::string& code = "FIC", const std::string& name = "Fiction") {
+    return Genre(code, name, "General fiction");
+}
+
+inline std::shared_ptr<Publisher> publisher(int64_t id = 1,
+                                            const std::string& name = "Litera") {
+    return std::make_shared<Publisher>(id, name, address(), contact());
+}
+
+inline std::shared_ptr<Author> author(int64_t id = 1, const std::string& firstName = "Leo",
+                                      const std::string& lastName = "Tolstoy",
+                                      const std::string& country = "Russia") {
+    return std::make_shared<Author>(id, personName(firstName, lastName), "Classic writer",
+                                    country);
+}
+
+inline std::shared_ptr<Book> book(int64_t id = 1, const std::string& title = "War and Peace",
+                                  int publicationYear = 1869, const ISBN& isbnValue = isbn13()) {
+    return std::make_shared<Book>(id, isbnValue, title, publisher(), genre(), publicationYear,
+                                  "Russian", money(500.0), 1225, 1, "Hardcover");
+}
+
+inline std::shared_ptr<RareBook> rareBook(int64_t id = 2, bool insuranceRequired = true) {
+    return std::make_shared<RareBook>(id, isbn10(), "First Edition", publisher(), genre(), 1869,
+                                      "Russian", money(800.0), 500, 1, "Leather",
+                                      money(5000.0), insuranceRequired, "Minor wear");
+}
+
+inline std::shared_ptr<AudioBook> audioBook(int64_t id = 3, int durationMinutes = 720) {
+    return std::make_shared<AudioBook>(id, isbn10(), "War and Peace Audio", publisher(), genre(),
+                                       1869, "Russian", money(400.0), 1225, 1, "Audio file",
+                                       durationMinutes, "Ivan Petrov", "MP3");
+}
+
+inline std::shared_ptr<Periodical> periodical(int64_t id = 4, const std::string& frequency = "Monthly",
+                                              int issueNumber = 5) {
+    return std::make_shared<Periodical>(id, "Science Today", publisher(), genre(), 2026, "English",
+                                        money(150.0), issueNumber, frequency, date(1, 11, 2026));
+}
+
+inline std::shared_ptr<ElectronicResource> electronicResource(int64_t id = 5,
+                                                               int licenseCount = 3) {
+    return std::make_shared<ElectronicResource>(
+        id, "Digital Encyclopedia", publisher(), genre(), 2025, "English", money(300.0),
+        "https://library.example.com/enc", "PDF", 12.5, licenseCount);
 }
 
 } // namespace library::test

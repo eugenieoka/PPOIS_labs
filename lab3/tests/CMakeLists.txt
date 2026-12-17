@@ -1,5 +1,6 @@
 add_executable(library_tests
     CoreTest.cpp
+    CatalogTest.cpp
 )
 
 target_link_libraries(library_tests

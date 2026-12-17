@@ -28,6 +28,17 @@ add_library(library_domain STATIC
     src/core/LibraryDate.cpp
     src/core/Money.cpp
     src/core/PersonName.cpp
+    src/catalog/Author.cpp
+    src/catalog/Publisher.cpp
+    src/catalog/Genre.cpp
+    src/catalog/CatalogItem.cpp
+    src/catalog/Book.cpp
+    src/catalog/RareBook.cpp
+    src/catalog/AudioBook.cpp
+    src/catalog/Periodical.cpp
+    src/catalog/ElectronicResource.cpp
+    src/catalog/SearchCriteria.cpp
+    src/catalog/LibraryCatalog.cpp
 )
 
 target_include_directories(library_domain

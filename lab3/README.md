@@ -57,6 +57,22 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `Money` | `amountInCents`, `currency` | `add`, `subtract`, `multiply`, `isNegative`, `isZero`, `format`, `operator==` | значение в штрафах, платежах, стоимости замены |
 | `PersonName` | `firstName`, `lastName` | `fullName`, `initials`, `shortName`, `sameAs` | значение в авторах, читателях, сотрудниках |
 
+### catalog — каталог изданий
+
+| Класс | Поля | Поведения | Связи |
+|---|---|---|---|
+| `Author` | `authorId`, `name`, `biography`, `country` | `matches`, `summary`, `isForeignFor` | содержит `PersonName` |
+| `Publisher` | `publisherId`, `name`, `address`, `contact` | `updateContact`, `label` | содержит `Address`, `ContactInfo` |
+| `Genre` | `code`, `name`, `description` | `matches`, `label` | значение в `CatalogItem` |
+| `CatalogItem` | `itemId`, `title`, `publisher`, `genre`, `publicationYear`, `language`, `replacementPrice` | `itemType`, `isDigital`, `matchesAuthor`, `citation`, `summary`, `ageInYears`, `replacementFee` | базовый класс изданий, ссылается на `Publisher`, `Genre`, `Money` |
+| `Book` | `isbn`, `authors`, `pages`, `edition`, `binding` | `addAuthor`, `primaryAuthor`, `authorNames`, `matchesAuthor`, `itemType`, `citation` | наследует `CatalogItem`, содержит `ISBN`, `Author` |
+| `RareBook` | `estimatedValue`, `insuranceRequired`, `restorationNotes` | `insurancePremium`, `requiresSpecialHandling`, `itemType`, `summary` | наследует `Book`, содержит `Money` |
+| `AudioBook` | `durationMinutes`, `narrator`, `mediaFormat` | `listeningHours`, `isLongListen`, `itemType`, `summary` | наследует `Book` |
+| `Periodical` | `issueNumber`, `frequency`, `issueDate` | `nextIssueDate`, `isCurrent`, `itemType`, `summary` | наследует `CatalogItem`, содержит `LibraryDate` |
+| `ElectronicResource` | `resourceUrl`, `fileFormat`, `sizeMb`, `licenseCount` | `isDigital`, `canProvide`, `itemType`, `summary` | наследует `CatalogItem` |
+| `SearchCriteria` | `keyword`, `authorName`, `genreCode`, `yearFrom`, `yearTo` | `withKeyword`, `withAuthor`, `withGenre`, `withYearRange`, `isEmpty`, `matches`, `describe` | проверяет `CatalogItem` |
+| `LibraryCatalog` | `items` | `addItem`, `removeItem`, `findById`, `findByTitle`, `findByAuthor`, `findByIsbn`, `search`, `countByType`, `totalItems`, `clear` | агрегирует `CatalogItem`, использует `SearchCriteria`, `ISBN` |
+
 ## Исключения
 
 Все исключения находятся в `include/library/exceptions/` и наследуются от
