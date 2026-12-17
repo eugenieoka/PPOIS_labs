@@ -1,0 +1,12 @@
+add_executable(library_tests
+    CoreTest.cpp
+)
+
+target_link_libraries(library_tests
+    PRIVATE
+        library_domain
+        GTest::gtest_main
+)
+
+include(GoogleTest)
+gtest_discover_tests(library_tests)
