@@ -143,6 +143,12 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `ChiefLibrarian` | `department`, `approvedRequests` | `approveAcquisition`, `updateDepartment`, `reviewReport`, `roleName` | наследует `Librarian`, использует `AcquisitionsDesk`, `LibraryReport` |
 | `StaffDirectory` | `librarians` | `hire`, `findById`, `findByRole`, `activeStaff`, `deactivate`, `totalStaff`, `clear` | агрегирует `Librarian` |
 
+### service — фасад библиотеки
+
+| Класс | Поля | Поведения | Связи |
+|---|---|---|---|
+| `Library` | `catalog`, `inventory`, `members`, `reservations`, `circulation`, `fines`, `fineSchedule`, `staff`, `notifications`, `reviews`, `acquisitions`, `events` | `addCatalogItem`, `addCopy`, `registerMember`, `suspendMember`, `reinstateMember`, `checkoutCopy`, `checkoutForReadingRoom`, `renewLoan`, `returnLoan`, `payFine`, `requestReservation`, `markReservationReady`, `cancelReservation`, `hireStaff`, `submitReview`, `requestAcquisition`, `notifyDueSoonLoans`, `notifyOverdueLoans`, `buildReport` | объединяет все подсистемы библиотеки и координирует сквозные сценарии |
+
 ## Исключения
 
 Все исключения находятся в `include/library/exceptions/` и наследуются от

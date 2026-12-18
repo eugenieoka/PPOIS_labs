@@ -7,6 +7,7 @@ add_executable(library_tests
     EngagementTest.cpp
     AnalyticsTest.cpp
     StaffTest.cpp
+    ServiceTest.cpp
 )
 
 target_link_libraries(library_tests

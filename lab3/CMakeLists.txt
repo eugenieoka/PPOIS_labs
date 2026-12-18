@@ -79,6 +79,7 @@ add_library(library_domain STATIC
     src/staff/CirculationLibrarian.cpp
     src/staff/ChiefLibrarian.cpp
     src/staff/StaffDirectory.cpp
+    src/service/Library.cpp
 )
 
 target_include_directories(library_domain
