@@ -25,4 +25,14 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     add_link_options(--coverage)
 endif()
 
+add_library(generic_lib STATIC
+    src/algorithms/SortableRecord.cpp
+)
+
+target_include_directories(generic_lib
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_compile_options(generic_lib PRIVATE -Wall -Wextra -Wpedantic)
+
 add_subdirectory(tests)
