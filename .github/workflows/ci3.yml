@@ -71,25 +71,39 @@ jobs:
   package:
     name: Package runnable CLI
     needs: test
-    if: hashFiles('lab3/cli/main.cpp') != ''
     runs-on: ubuntu-latest
+    outputs:
+      cli_present: ${{ steps.detect.outputs.exists }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Detect CLI
+        id: detect
+        run: |
+          if [ -f lab3/cli/main.cpp ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install build tools
+        if: steps.detect.outputs.exists == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake g++
 
       - name: Configure release build
+        if: steps.detect.outputs.exists == 'true'
         run: cmake -S lab3 -B build/lab3-release -DCMAKE_BUILD_TYPE=Release
 
       - name: Build CLI
+        if: steps.detect.outputs.exists == 'true'
         run: cmake --build build/lab3-release --target library_cli --parallel
 
       - name: Create archive
+        if: steps.detect.outputs.exists == 'true'
         run: |
           mkdir -p dist
           cp build/lab3-release/library_cli dist/library_cli
@@ -97,6 +111,7 @@ jobs:
           tar -czf library_cli-linux-x86_64.tar.gz -C dist .
 
       - name: Upload runnable archive
+        if: steps.detect.outputs.exists == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: library_cli-linux-x86_64
@@ -105,7 +120,7 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: package
-    if: github.event_name == 'push' && hashFiles('lab3/cli/main.cpp') != ''
+    if: github.event_name == 'push' && needs.package.outputs.cli_present == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
