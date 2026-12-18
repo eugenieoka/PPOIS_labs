@@ -49,7 +49,7 @@ LibraryDate Periodical::nextIssueDate() const {
     return issueDate_.addDays(intervalForFrequency(frequency_));
 }
 
-bool Periodical::isCurrent(const LibraryDate& today) const noexcept {
+bool Periodical::isCurrent(const LibraryDate& today) const {
     return !today.isAfter(nextIssueDate());
 }
 

@@ -18,7 +18,7 @@ public:
     [[nodiscard]] const LibraryDate& issueDate() const noexcept { return issueDate_; }
 
     [[nodiscard]] LibraryDate nextIssueDate() const;
-    [[nodiscard]] bool isCurrent(const LibraryDate& today) const noexcept;
+    [[nodiscard]] bool isCurrent(const LibraryDate& today) const;
     [[nodiscard]] std::string itemType() const override;
     [[nodiscard]] std::string summary() const override;
 
