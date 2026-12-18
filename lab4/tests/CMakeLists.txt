@@ -1,5 +1,6 @@
 add_executable(generic_tests
     BubbleSortTest.cpp
+    PatienceSortTest.cpp
 )
 
 target_link_libraries(generic_tests
