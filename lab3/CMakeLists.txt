@@ -54,6 +54,15 @@ add_library(library_domain STATIC
     src/members/MemberRegistry.cpp
     src/members/Reservation.cpp
     src/members/ReservationQueue.cpp
+    src/circulation/FineSchedule.cpp
+    src/circulation/Loan.cpp
+    src/circulation/HomeLoan.cpp
+    src/circulation/ReadingRoomLoan.cpp
+    src/circulation/InterlibraryLoan.cpp
+    src/circulation/Fine.cpp
+    src/circulation/FeePayment.cpp
+    src/circulation/FineLedger.cpp
+    src/circulation/CirculationDesk.cpp
 )
 
 target_include_directories(library_domain

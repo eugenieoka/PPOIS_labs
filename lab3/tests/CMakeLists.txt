@@ -3,6 +3,7 @@ add_executable(library_tests
     CatalogTest.cpp
     InventoryTest.cpp
     MembersTest.cpp
+    CirculationTest.cpp
 )
 
 target_link_libraries(library_tests

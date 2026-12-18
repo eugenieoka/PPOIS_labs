@@ -98,6 +98,20 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `Reservation` | `reservationId`, `memberId`, `itemId`, `createdAt`, `expiresOn`, `status` | `isActive`, `markReady`, `fulfill`, `cancel`, `isExpiredOn`, `expireIfDue` | содержит `LibraryDate` |
 | `ReservationQueue` | `reservations` | `addReservation`, `findById`, `cancel`, `markNextReady`, `expireDue`, `hasActiveFor`, `activeCount` | агрегирует `Reservation` |
 
+### circulation — выдача, возврат и штрафы
+
+| Класс | Поля | Поведения | Связи |
+|---|---|---|---|
+| `FineSchedule` | `dailyRate`, `maxFine`, `graceDays`, `lostItemMultiplier` | `hasGracePeriod`, `fineFor`, `lostItemCharge` | содержит `Money` |
+| `Loan` | `loanId`, `copyId`, `memberId`, `borrowedOn`, `dueOn`, `returnedOn`, `renewals`, `status` | `isActive`, `canRenew`, `markReturned`, `renew`, `isOverdueOn`, `daysOverdueOn`, `calculateFine`, `maxRenewals`, `renewalDays`, `loanType` | базовый класс выдач, содержит `LibraryDate`, ссылается на `BookCopy`, `Member`, `FineSchedule` |
+| `HomeLoan` | `renewalLimit` | `maxRenewals`, `loanType` | наследует `Loan` |
+| `ReadingRoomLoan` | `roomNumber` | `isInHouse`, `maxRenewals`, `renewalDays`, `loanType` | наследует `Loan` |
+| `InterlibraryLoan` | `partnerLibrary`, `requestFee`, `arrivalDate` | `matchesPartner`, `maxRenewals`, `loanType` | наследует `Loan`, содержит `Money`, `LibraryDate` |
+| `Fine` | `fineId`, `memberId`, `loanId`, `amount`, `issuedOn`, `status` | `isOutstanding`, `pay`, `waive`, `summary` | содержит `Money`, `LibraryDate` |
+| `FeePayment` | `paymentId`, `fineId`, `amount`, `method`, `paidOn`, `status` | `isSuccessful`, `process`, `refund`, `summary` | содержит `Money`, `LibraryDate` |
+| `FineLedger` | `fines`, `payments` | `issueFine`, `findFine`, `payFine`, `waiveFine`, `outstandingForMember`, `outstandingFines`, `totalCollected` | агрегирует `Fine`, `FeePayment` |
+| `CirculationDesk` | `loans`, `nextLoanId`, `inventory` | `checkout`, `startReadingRoomLoan`, `renewLoan`, `acceptReturn`, `findLoan`, `activeLoans`, `activeLoansForMember`, `overdueLoans`, `loansForCopy`, `totalLoans` | агрегирует `Loan`, использует `InventoryRegistry` |
+
 ## Исключения
 
 Все исключения находятся в `include/library/exceptions/` и наследуются от
@@ -116,6 +130,13 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `InvalidMemberDataException` | некорректные данные читателя или библиотечной карты |
 | `MemberNotFoundException` | читатель не найден |
 | `ReservationException` | некорректное состояние или данные бронирования |
+| `FineException` | некорректные данные или состояние штрафа либо платежа |
+| `InsufficientPaymentException` | сумма или валюта платежа недостаточны для штрафа |
+| `InvalidLoanStateException` | некорректные данные или недопустимое состояние выдачи |
+| `LoanLimitExceededException` | превышен лимит активных выдач читателя |
+| `LoanNotFoundException` | выдача не найдена |
+| `ItemNotAvailableException` | экземпляр недоступен для выдачи |
+| `MemberSuspendedException` | читатель заблокирован и не может получать выдачи |
 
 ## CI и релиз
 

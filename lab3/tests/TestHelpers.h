@@ -27,6 +27,12 @@
 #include "library/members/LibraryCard.h"
 #include "library/members/Reservation.h"
 #include "library/members/StudentMember.h"
+#include "library/circulation/FeePayment.h"
+#include "library/circulation/Fine.h"
+#include "library/circulation/FineSchedule.h"
+#include "library/circulation/HomeLoan.h"
+#include "library/circulation/InterlibraryLoan.h"
+#include "library/circulation/ReadingRoomLoan.h"
 
 
 namespace library::test {
@@ -174,6 +180,41 @@ inline std::shared_ptr<Reservation> reservation(int64_t id = 1, int64_t memberId
                                                 LibraryDate createdAt = date(1, 11, 2026),
                                                 LibraryDate expiresOn = date(5, 11, 2026)) {
     return std::make_shared<Reservation>(id, memberId, itemId, createdAt, expiresOn);
+}
+
+inline FineSchedule fineSchedule(double daily = 10.0, double maximum = 500.0, int grace = 1,
+                                 double multiplier = 1.5) {
+    return FineSchedule(money(daily), money(maximum), grace, multiplier);
+}
+
+inline std::shared_ptr<HomeLoan> homeLoan(int64_t id = 1,
+                                          LibraryDate borrowedOn = date(1, 11, 2026),
+                                          LibraryDate dueOn = date(15, 11, 2026),
+                                          int renewalLimit = 2) {
+    return std::make_shared<HomeLoan>(id, 1, 1, borrowedOn, dueOn, renewalLimit);
+}
+
+inline std::shared_ptr<ReadingRoomLoan> readingRoomLoan(int64_t id = 2,
+                                                         const std::string& room = "A-1") {
+    return std::make_shared<ReadingRoomLoan>(id, 1, 1, date(1, 11, 2026), date(2, 11, 2026),
+                                             room);
+}
+
+inline std::shared_ptr<InterlibraryLoan> interlibraryLoan(
+    int64_t id = 3, const std::string& partner = "National Library", double fee = 50.0) {
+    return std::make_shared<InterlibraryLoan>(id, 1, 1, date(1, 11, 2026), date(1, 12, 2026),
+                                              partner, money(fee), date(1, 11, 2026));
+}
+
+inline std::shared_ptr<Fine> fine(int64_t id = 1, int64_t memberId = 1, int64_t loanId = 1,
+                                  double amount = 100.0) {
+    return std::make_shared<Fine>(id, memberId, loanId, money(amount), date());
+}
+
+inline std::shared_ptr<FeePayment> feePayment(int64_t id = 1, int64_t fineId = 1,
+                                              double amount = 100.0,
+                                              PaymentMethod method = PaymentMethod::Card) {
+    return std::make_shared<FeePayment>(id, fineId, money(amount), method, date());
 }
 
 } // namespace library::test
