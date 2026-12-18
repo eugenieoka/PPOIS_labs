@@ -123,6 +123,16 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `AcquisitionRequest` | `requestId`, `title`, `authorName`, `publisherName`, `quantity`, `estimatedCost`, `requestedBy`, `requestedOn`, `status`, `approvedOn`, `receivedOn` | `isOpen`, `approve`, `markOrdered`, `receive`, `reject`, `totalCost`, `summary` | содержит `Money`, `LibraryDate`, `AcquisitionStatus` |
 | `AcquisitionsDesk` | `requests`, `nextRequestId` | `submitRequest`, `findById`, `approve`, `reject`, `markOrdered`, `receive`, `requestsByStatus`, `openRequests`, `totalEstimatedCost`, `totalRequests` | агрегирует `AcquisitionRequest` |
 
+### analytics — события, статистика и отчёты
+
+| Класс | Поля | Поведения | Связи |
+|---|---|---|---|
+| `LibraryEvent` | `eventId`, `type`, `entityId`, `description`, `occurredOn` | `matchesType`, `matchesEntity`, `isMemberEvent`, `isLoanEvent`, `isFinancialEvent`, `isReservationEvent`, `isCopyEvent`, `summary` | содержит `LibraryDate`, `EventType` |
+| `EventLog` | `events`, `nextEventId` | `record`, `findById`, `eventsOfType`, `eventsForEntity`, `recentEvents`, `countOfType`, `totalEvents`, `clear` | агрегирует `LibraryEvent` |
+| `CollectionStatistics` | `catalogItems`, `totalCopies`, `availableCopies`, `onLoanCopies`, `inRepairCopies`, `lostCopies`, `withdrawnCopies` | `snapshot`, `availableRate`, `unavailableCopies`, `hasAvailableCopies`, `summary` | снимок `LibraryCatalog`, `InventoryRegistry` |
+| `CirculationStatistics` | `totalLoans`, `activeLoans`, `returnedLoans`, `overdueLoans`, `totalRenewals`, `finesIssued`, `outstandingFines`, `collectedFines` | `snapshot`, `overdueRate`, `averageRenewalsPerLoan`, `fineCollectionRate`, `hasOverdueLoans`, `summary` | снимок `CirculationDesk`, `FineLedger` |
+| `LibraryReport` | `title`, `generatedOn`, `collection`, `circulation`, `totalMembers`, `activeMembers` | `generate`, `memberActivityRate`, `availabilityRate`, `fineCollectionRate`, `isHealthy`, `warnings`, `summary` | агрегирует `CollectionStatistics`, `CirculationStatistics`, использует подсистемы библиотеки |
+
 ## Исключения
 
 Все исключения находятся в `include/library/exceptions/` и наследуются от
@@ -156,6 +166,8 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `InvalidReviewException` | некорректные данные отзыва |
 | `InvalidRatingException` | оценка вне допустимого диапазона 1..5 |
 | `AcquisitionException` | некорректные данные или недопустимое состояние заявки на закупку |
+| `InvalidEventException` | некорректные данные или отсутствие события |
+| `InvalidReportException` | некорректные данные или несогласованные показатели отчёта |
 
 ## CI и релиз
 

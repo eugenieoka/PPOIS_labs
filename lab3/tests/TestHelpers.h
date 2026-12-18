@@ -36,6 +36,7 @@
 #include "library/engagement/AcquisitionRequest.h"
 #include "library/engagement/BookReview.h"
 #include "library/engagement/Notification.h"
+#include "library/analytics/LibraryEvent.h"
 
 
 namespace library::test {
@@ -241,6 +242,12 @@ inline std::shared_ptr<AcquisitionRequest> acquisitionRequest(
     LibraryDate requestedOn = date(1, 11, 2026)) {
     return std::make_shared<AcquisitionRequest>(id, title, authorName, publisherName, quantity,
                                                 money(cost), requestedBy, requestedOn);
+}
+
+inline std::shared_ptr<LibraryEvent> libraryEvent(
+    int64_t id = 1, EventType type = EventType::LoanCreated, int64_t entityId = 1,
+    const std::string& description = "Library event", LibraryDate occurredOn = date()) {
+    return std::make_shared<LibraryEvent>(id, type, entityId, description, occurredOn);
 }
 
 } // namespace library::test

@@ -69,6 +69,11 @@ add_library(library_domain STATIC
     src/engagement/ReviewCollector.cpp
     src/engagement/AcquisitionRequest.cpp
     src/engagement/AcquisitionsDesk.cpp
+    src/analytics/LibraryEvent.cpp
+    src/analytics/EventLog.cpp
+    src/analytics/CirculationStatistics.cpp
+    src/analytics/CollectionStatistics.cpp
+    src/analytics/LibraryReport.cpp
 )
 
 target_include_directories(library_domain
