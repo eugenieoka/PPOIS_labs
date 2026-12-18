@@ -64,6 +64,79 @@ void printRecordList(std::ostream& output, const std::vector<SortableRecord>& re
     output << '\n';
 }
 
+template <typename Iterator>
+void printVertexRange(std::ostream& output, Iterator first, Iterator last) {
+    if (first == last) {
+        output << "нет\n";
+        return;
+    }
+    bool firstItem = true;
+    for (; first != last; ++first) {
+        if (!firstItem) {
+            output << ", ";
+        }
+        output << *first;
+        firstItem = false;
+    }
+    output << '\n';
+}
+
+template <typename Iterator>
+void printEdgeRange(std::ostream& output, Iterator first, Iterator last) {
+    if (first == last) {
+        output << "нет\n";
+        return;
+    }
+    bool firstItem = true;
+    for (; first != last; ++first) {
+        const auto edge = *first;
+        if (!firstItem) {
+            output << ", ";
+        }
+        output << "(" << edge.first << ", " << edge.second << ")";
+        firstItem = false;
+    }
+    output << '\n';
+}
+
+std::string requireNonEmpty(const std::string& value, const std::string& message) {
+    if (value.empty()) {
+        throw std::invalid_argument(message);
+    }
+    return value;
+}
+
+const char* yesNo(bool value) {
+    return value ? "да" : "нет";
+}
+
+void printVertexInfo(std::ostream& output, const Graph<std::string>& graph,
+                     const std::string& vertex) {
+    const bool present = graph.hasVertex(vertex);
+    output << "Вершина " << vertex << ": " << yesNo(present);
+    if (present) {
+        output << ", степень " << graph.vertexDegree(vertex);
+    }
+    output << '\n';
+}
+
+void printEdgeInfo(std::ostream& output, const Graph<std::string>& graph,
+                   const std::string& edgeText) {
+    std::istringstream parser(edgeText);
+    std::string first;
+    std::string second;
+    std::string extra;
+    if (!(parser >> first >> second) || (parser >> extra)) {
+        throw std::invalid_argument("Укажите ровно две вершины");
+    }
+    const bool present = graph.hasEdge(first, second);
+    output << "Ребро (" << first << ", " << second << "): " << yesNo(present);
+    if (present) {
+        output << ", степень " << graph.edgeDegree(first, second);
+    }
+    output << '\n';
+}
+
 void sortRecordList(std::vector<SortableRecord>& records, int algorithm, int criterion) {
     if (criterion == kSortByName) {
         if (algorithm == kAlgorithmBubble) {
@@ -168,13 +241,19 @@ int CliApplication::run() {
         printMainMenu();
         try {
             const int choice = promptInt("Выбор", 0);
-            if (choice == 1) {
-                runSortingMenu();
-            } else if (choice == 0) {
-                output_ << "До свидания!\n";
-                return 0;
-            } else {
-                output_ << "Неизвестный пункт меню.\n";
+            switch (choice) {
+                case 1:
+                    runSortingMenu();
+                    break;
+                case 2:
+                    runGraphMenu();
+                    break;
+                case 0:
+                    output_ << "До свидания!\n";
+                    return 0;
+                default:
+                    output_ << "Неизвестный пункт меню.\n";
+                    break;
             }
         } catch (const std::exception& error) {
             output_ << "Ошибка: " << error.what() << '\n';
@@ -186,6 +265,7 @@ int CliApplication::run() {
 void CliApplication::printMainMenu() const {
     output_ << "\nГлавное меню:\n"
             << "  1. Сортировка\n"
+            << "  2. Граф\n"
             << "  0. Выход\n";
 }
 
@@ -314,6 +394,205 @@ void CliApplication::clearRecords() {
 void CliApplication::runSortingDemo() {
     runBuiltInSortingDemo(output_);
     runRecordSortingDemo(output_, records_);
+}
+
+void CliApplication::runGraphMenu() {
+    while (!inputClosed_) {
+        output_ << "\n--- Граф (неориентированный, матрица смежности) ---\n"
+                << "  1. Добавить вершину\n"
+                << "  2. Добавить ребро\n"
+                << "  3. Удалить вершину по значению\n"
+                << "  4. Удалить ребро по значению\n"
+                << "  5. Удалить вершину по итератору\n"
+                << "  6. Удалить ребро по итератору\n"
+                << "  7. Показать вершины\n"
+                << "  8. Показать рёбра\n"
+                << "  9. Инцидентные рёбра и смежные вершины\n"
+                << " 10. Наличие, степени и текстовое представление\n"
+                << " 11. Очистить граф\n"
+                << " 12. Демонстрация копирования и сравнений\n"
+                << " 13. Загрузить демо-граф\n"
+                << "  0. Назад\n";
+        try {
+            const int choice = promptInt("Выбор", 0);
+            switch (choice) {
+                case 1:
+                    addGraphVertex();
+                    break;
+                case 2:
+                    addGraphEdge();
+                    break;
+                case 3:
+                    removeGraphVertex();
+                    break;
+                case 4:
+                    removeGraphEdge();
+                    break;
+                case 5:
+                    removeGraphVertexByIterator();
+                    break;
+                case 6:
+                    removeGraphEdgeByIterator();
+                    break;
+                case 7:
+                    showGraphVertices();
+                    break;
+                case 8:
+                    showGraphEdges();
+                    break;
+                case 9:
+                    showIncidentAndAdjacent();
+                    break;
+                case 10:
+                    showGraphDetails();
+                    break;
+                case 11:
+                    clearGraph();
+                    break;
+                case 12:
+                    runGraphCopyDemo();
+                    break;
+                case 13:
+                    loadDemoGraph();
+                    break;
+                case 0:
+                    return;
+                default:
+                    output_ << "Неизвестный пункт меню.\n";
+                    break;
+            }
+        } catch (const std::exception& error) {
+            output_ << "Ошибка: " << error.what() << '\n';
+        }
+    }
+}
+
+void CliApplication::addGraphVertex() {
+    const std::string vertex = promptLine("Имя вершины", "");
+    graph_.addVertex(requireNonEmpty(vertex, "Имя вершины не должно быть пустым"));
+    output_ << "Вершина добавлена.\n";
+}
+
+void CliApplication::addGraphEdge() {
+    const std::string from = promptLine("Первая вершина", "");
+    const std::string to = promptLine("Вторая вершина", "");
+    graph_.addEdge(requireNonEmpty(from, "Имя первой вершины не должно быть пустым"),
+                   requireNonEmpty(to, "Имя второй вершины не должно быть пустым"));
+    output_ << "Ребро добавлено.\n";
+}
+
+void CliApplication::removeGraphVertex() {
+    const std::string vertex = promptLine("Имя вершины", "");
+    graph_.removeVertex(requireNonEmpty(vertex, "Имя вершины не должно быть пустым"));
+    output_ << "Вершина удалена.\n";
+}
+
+void CliApplication::removeGraphEdge() {
+    const std::string from = promptLine("Первая вершина", "");
+    const std::string to = promptLine("Вторая вершина", "");
+    graph_.removeEdge(
+        requireNonEmpty(from, "Имя первой вершины не должно быть пустым"),
+        requireNonEmpty(to, "Имя второй вершины не должно быть пустым"));
+    output_ << "Ребро удалено.\n";
+}
+
+void CliApplication::removeGraphVertexByIterator() {
+    const std::string vertex = promptLine("Имя вершины", "");
+    graph_.removeVertex(graph_.findVertex(
+        requireNonEmpty(vertex, "Имя вершины не должно быть пустым")));
+    output_ << "Вершина удалена по итератору.\n";
+}
+
+void CliApplication::removeGraphEdgeByIterator() {
+    const std::string from = promptLine("Первая вершина", "");
+    const std::string to = promptLine("Вторая вершина", "");
+    const auto edge = graph_.findEdge(
+        requireNonEmpty(from, "Имя первой вершины не должно быть пустым"),
+        requireNonEmpty(to, "Имя второй вершины не должно быть пустым"));
+    graph_.removeEdge(edge);
+    output_ << "Ребро удалено по итератору.\n";
+}
+
+void CliApplication::showGraphVertices() const {
+    output_ << "Вершины в прямом порядке: ";
+    printVertexRange(output_, graph_.verticesBegin(), graph_.verticesEnd());
+    output_ << "Вершины в обратном порядке: ";
+    printVertexRange(output_, graph_.verticesRBegin(), graph_.verticesREnd());
+}
+
+void CliApplication::showGraphEdges() const {
+    output_ << "Рёбра в прямом порядке: ";
+    printEdgeRange(output_, graph_.edgesBegin(), graph_.edgesEnd());
+    output_ << "Рёбра в обратном порядке: ";
+    printEdgeRange(output_, graph_.edgesRBegin(), graph_.edgesREnd());
+}
+
+void CliApplication::showIncidentAndAdjacent() {
+    const std::string vertex = promptLine("Имя вершины", "");
+    const std::string name = requireNonEmpty(vertex, "Имя вершины не должно быть пустым");
+    output_ << "Инцидентные рёбра в прямом порядке: ";
+    printEdgeRange(output_, graph_.incidentEdgesBegin(name), graph_.incidentEdgesEnd(name));
+    output_ << "Инцидентные рёбра в обратном порядке: ";
+    printEdgeRange(output_, graph_.incidentEdgesRBegin(name), graph_.incidentEdgesREnd(name));
+    output_ << "Смежные вершины в прямом порядке: ";
+    printVertexRange(output_, graph_.adjacentVerticesBegin(name), graph_.adjacentVerticesEnd(name));
+    output_ << "Смежные вершины в обратном порядке: ";
+    printVertexRange(output_, graph_.adjacentVerticesRBegin(name),
+                     graph_.adjacentVerticesREnd(name));
+}
+
+void CliApplication::showGraphDetails() {
+    output_ << "Текстовое представление: " << graph_.toString() << '\n';
+    const std::string vertex =
+        promptLine("Вершина для проверки (пусто - пропустить)", "");
+    if (!vertex.empty()) {
+        printVertexInfo(output_, graph_, vertex);
+    }
+    const std::string edgeText =
+        promptLine("Ребро: две вершины через пробел (пусто - пропустить)", "");
+    if (!edgeText.empty()) {
+        printEdgeInfo(output_, graph_, edgeText);
+    }
+}
+
+void CliApplication::clearGraph() {
+    graph_.clear();
+    output_ << "Граф очищен.\n";
+}
+
+void CliApplication::runGraphCopyDemo() {
+    Graph<std::string> copy(graph_);
+    std::string marker = "__copy__";
+    while (copy.hasVertex(marker)) {
+        marker += "_";
+    }
+    copy.addVertex(marker);
+    Graph<std::string> assigned;
+    assigned = graph_;
+    const Graph<std::string> empty;
+
+    output_ << "graph == assigned после присваивания: " << yesNo(graph_ == assigned) << '\n'
+            << "graph == copy после добавления вершины в copy: " << yesNo(graph_ == copy) << '\n'
+            << "graph != copy: " << yesNo(graph_ != copy) << '\n'
+            << "Вершина " << marker << " есть в copy: " << yesNo(copy.hasVertex(marker)) << '\n'
+            << "Вершина " << marker << " есть в graph: " << yesNo(graph_.hasVertex(marker))
+            << '\n'
+            << "empty < graph: " << yesNo(empty < graph_) << '\n'
+            << "graph >= empty: " << yesNo(graph_ >= empty) << '\n';
+}
+
+void CliApplication::loadDemoGraph() {
+    Graph<std::string> demo;
+    demo.addVertex("A");
+    demo.addVertex("B");
+    demo.addVertex("C");
+    demo.addVertex("D");
+    demo.addEdge("A", "B");
+    demo.addEdge("B", "C");
+    demo.addEdge("C", "D");
+    demo.addEdge("D", "A");
+    graph_ = std::move(demo);
+    output_ << "Демо-граф загружен: " << graph_.toString() << '\n';
 }
 
 int CliApplication::promptAlgorithm() {

@@ -1,9 +1,11 @@
 #pragma once
 
 #include <iostream>
+#include <string>
 #include <vector>
 
 #include "generic/algorithms/SortableRecord.h"
+#include "generic/containers/Graph.h"
 
 namespace generic::cli {
 
@@ -23,6 +25,21 @@ private:
     void clearRecords();
     void runSortingDemo();
 
+    void runGraphMenu();
+    void addGraphVertex();
+    void addGraphEdge();
+    void removeGraphVertex();
+    void removeGraphEdge();
+    void removeGraphVertexByIterator();
+    void removeGraphEdgeByIterator();
+    void showGraphVertices() const;
+    void showGraphEdges() const;
+    void showIncidentAndAdjacent();
+    void showGraphDetails();
+    void clearGraph();
+    void runGraphCopyDemo();
+    void loadDemoGraph();
+
     int promptAlgorithm();
     int promptSortCriterion();
     std::string promptLine(const std::string& label, const std::string& defaultValue);
@@ -31,6 +48,7 @@ private:
     std::istream& input_;
     std::ostream& output_;
     std::vector<SortableRecord> records_;
+    Graph<std::string> graph_;
     bool inputClosed_ = false;
 };
 
