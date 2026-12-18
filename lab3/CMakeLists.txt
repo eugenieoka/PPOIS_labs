@@ -63,6 +63,12 @@ add_library(library_domain STATIC
     src/circulation/FeePayment.cpp
     src/circulation/FineLedger.cpp
     src/circulation/CirculationDesk.cpp
+    src/engagement/Notification.cpp
+    src/engagement/NotificationService.cpp
+    src/engagement/BookReview.cpp
+    src/engagement/ReviewCollector.cpp
+    src/engagement/AcquisitionRequest.cpp
+    src/engagement/AcquisitionsDesk.cpp
 )
 
 target_include_directories(library_domain

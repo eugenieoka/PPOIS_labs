@@ -112,6 +112,17 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `FineLedger` | `fines`, `payments` | `issueFine`, `findFine`, `payFine`, `waiveFine`, `outstandingForMember`, `outstandingFines`, `totalCollected` | агрегирует `Fine`, `FeePayment` |
 | `CirculationDesk` | `loans`, `nextLoanId`, `inventory` | `checkout`, `startReadingRoomLoan`, `renewLoan`, `acceptReturn`, `findLoan`, `activeLoans`, `activeLoansForMember`, `overdueLoans`, `loansForCopy`, `totalLoans` | агрегирует `Loan`, использует `InventoryRegistry` |
 
+### engagement — уведомления, отзывы и закупки
+
+| Класс | Поля | Поведения | Связи |
+|---|---|---|---|
+| `Notification` | `notificationId`, `memberId`, `type`, `subject`, `message`, `createdOn`, `read` | `isUnread`, `isUrgent`, `preview`, `markRead` | содержит `LibraryDate`, `NotificationType` |
+| `NotificationService` | `notifications`, `nextNotificationId` | `send`, `notifyDueSoon`, `notifyOverdue`, `notifyReservationReady`, `unreadFor`, `markAllRead`, `totalSent` | агрегирует `Notification`, использует `Loan`, `Reservation` |
+| `BookReview` | `reviewId`, `memberId`, `itemId`, `rating`, `comment`, `submittedOn` | `isPositive`, `matchesItem`, `updateRating`, `summary` | содержит `LibraryDate` |
+| `ReviewCollector` | `reviews`, `nextReviewId` | `submitReview`, `findById`, `reviewsForItem`, `reviewsByMember`, `averageRatingFor`, `positiveReviewsFor`, `removeReview`, `totalReviews` | агрегирует `BookReview` |
+| `AcquisitionRequest` | `requestId`, `title`, `authorName`, `publisherName`, `quantity`, `estimatedCost`, `requestedBy`, `requestedOn`, `status`, `approvedOn`, `receivedOn` | `isOpen`, `approve`, `markOrdered`, `receive`, `reject`, `totalCost`, `summary` | содержит `Money`, `LibraryDate`, `AcquisitionStatus` |
+| `AcquisitionsDesk` | `requests`, `nextRequestId` | `submitRequest`, `findById`, `approve`, `reject`, `markOrdered`, `receive`, `requestsByStatus`, `openRequests`, `totalEstimatedCost`, `totalRequests` | агрегирует `AcquisitionRequest` |
+
 ## Исключения
 
 Все исключения находятся в `include/library/exceptions/` и наследуются от
@@ -126,7 +137,11 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `InvalidContactException` | некорректные email или телефон |
 | `InvalidPersonNameException` | пустые имя или фамилия |
 | `InvalidAddressException` | пустые поля адреса |
+| `InvalidCatalogItemException` | некорректные данные издания или каталога |
+| `ItemNotFoundException` | издание не найдено в каталоге |
 | `InvalidInventoryDataException` | некорректные данные экземпляра, полки, отчёта или реставрации |
+| `InvalidCopyStateException` | недопустимое состояние экземпляра книги |
+| `InventoryCapacityException` | превышена вместимость полки или зала |
 | `InvalidMemberDataException` | некорректные данные читателя или библиотечной карты |
 | `MemberNotFoundException` | читатель не найден |
 | `ReservationException` | некорректное состояние или данные бронирования |
@@ -137,6 +152,10 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `LoanNotFoundException` | выдача не найдена |
 | `ItemNotAvailableException` | экземпляр недоступен для выдачи |
 | `MemberSuspendedException` | читатель заблокирован и не может получать выдачи |
+| `NotificationException` | некорректные данные или состояние уведомления |
+| `InvalidReviewException` | некорректные данные отзыва |
+| `InvalidRatingException` | оценка вне допустимого диапазона 1..5 |
+| `AcquisitionException` | некорректные данные или недопустимое состояние заявки на закупку |
 
 ## CI и релиз
 

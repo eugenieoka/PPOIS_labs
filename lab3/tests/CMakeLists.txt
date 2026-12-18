@@ -4,6 +4,7 @@ add_executable(library_tests
     InventoryTest.cpp
     MembersTest.cpp
     CirculationTest.cpp
+    EngagementTest.cpp
 )
 
 target_link_libraries(library_tests

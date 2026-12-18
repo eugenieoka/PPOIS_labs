@@ -33,6 +33,9 @@
 #include "library/circulation/HomeLoan.h"
 #include "library/circulation/InterlibraryLoan.h"
 #include "library/circulation/ReadingRoomLoan.h"
+#include "library/engagement/AcquisitionRequest.h"
+#include "library/engagement/BookReview.h"
+#include "library/engagement/Notification.h"
 
 
 namespace library::test {
@@ -215,6 +218,29 @@ inline std::shared_ptr<FeePayment> feePayment(int64_t id = 1, int64_t fineId = 1
                                               double amount = 100.0,
                                               PaymentMethod method = PaymentMethod::Card) {
     return std::make_shared<FeePayment>(id, fineId, money(amount), method, date());
+}
+
+inline std::shared_ptr<BookReview> bookReview(int64_t id = 1, int64_t memberId = 1,
+                                              int64_t itemId = 1, int rating = 5,
+                                              const std::string& comment = "Great book",
+                                              LibraryDate submittedOn = date()) {
+    return std::make_shared<BookReview>(id, memberId, itemId, rating, comment, submittedOn);
+}
+
+inline std::shared_ptr<Notification> notification(
+    int64_t id = 1, int64_t memberId = 1, NotificationType type = NotificationType::General,
+    const std::string& subject = "Subject", const std::string& message = "Message",
+    LibraryDate createdOn = date()) {
+    return std::make_shared<Notification>(id, memberId, type, subject, message, createdOn);
+}
+
+inline std::shared_ptr<AcquisitionRequest> acquisitionRequest(
+    int64_t id = 1, const std::string& title = "New Book",
+    const std::string& authorName = "Author", const std::string& publisherName = "Publisher",
+    int quantity = 3, double cost = 100.0, int64_t requestedBy = 7,
+    LibraryDate requestedOn = date(1, 11, 2026)) {
+    return std::make_shared<AcquisitionRequest>(id, title, authorName, publisherName, quantity,
+                                                money(cost), requestedBy, requestedOn);
 }
 
 } // namespace library::test
