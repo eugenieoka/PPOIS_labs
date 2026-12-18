@@ -35,4 +35,12 @@ target_include_directories(generic_lib
 
 target_compile_options(generic_lib PRIVATE -Wall -Wextra -Wpedantic)
 
+add_executable(generic_cli
+    cli/main.cpp
+    cli/CliApplication.cpp
+)
+
+target_link_libraries(generic_cli PRIVATE generic_lib)
+target_compile_options(generic_cli PRIVATE -Wall -Wextra -Wpedantic)
+
 add_subdirectory(tests)
