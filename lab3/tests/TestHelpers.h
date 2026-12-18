@@ -22,6 +22,11 @@
 #include "library/inventory/LibraryHall.h"
 #include "library/inventory/RestorationJob.h"
 #include "library/inventory/Shelf.h"
+#include "library/members/AdultMember.h"
+#include "library/members/ChildMember.h"
+#include "library/members/LibraryCard.h"
+#include "library/members/Reservation.h"
+#include "library/members/StudentMember.h"
 
 
 namespace library::test {
@@ -135,6 +140,40 @@ inline std::shared_ptr<DamageReport> damageReport(int64_t id = 1, int64_t copyId
 inline std::shared_ptr<RestorationJob> restorationJob(int64_t id = 1, int64_t copyId = 1) {
     return std::make_shared<RestorationJob>(id, copyId, "Ivan Restorer", date(1, 11, 2026),
                                             money(500.0));
+}
+
+inline LibraryCard libraryCard(int64_t memberId = 1, const std::string& cardNumber = "CARD-1",
+                               LibraryDate issuedOn = date(1, 1, 2025),
+                               LibraryDate expiresOn = date(1, 1, 2030)) {
+    return LibraryCard(cardNumber, memberId, issuedOn, expiresOn);
+}
+
+inline std::shared_ptr<AdultMember> adultMember(int64_t id = 1,
+                                                const std::string& occupation = "Engineer",
+                                                const std::string& employer = "Acme") {
+    return std::make_shared<AdultMember>(id, libraryCard(id, "CARD-" + std::to_string(id)),
+                                         personName(), address(), contact(), date(), occupation,
+                                         employer);
+}
+
+inline std::shared_ptr<StudentMember> studentMember(int64_t id = 2, double discountRate = 0.25) {
+    return std::make_shared<StudentMember>(id, libraryCard(id, "CARD-" + std::to_string(id)),
+                                           personName(), address(), contact(), date(), "MSU",
+                                           "S-001", discountRate);
+}
+
+inline std::shared_ptr<ChildMember> childMember(int64_t id = 3) {
+    return std::make_shared<ChildMember>(id, libraryCard(id, "CARD-" + std::to_string(id)),
+                                         personName(), address(), contact(), date(),
+                                         personName("Ivan", "Smirnov"),
+                                         contact("guardian@example.com", "+7-900-000-00-03"));
+}
+
+inline std::shared_ptr<Reservation> reservation(int64_t id = 1, int64_t memberId = 1,
+                                                int64_t itemId = 1,
+                                                LibraryDate createdAt = date(1, 11, 2026),
+                                                LibraryDate expiresOn = date(5, 11, 2026)) {
+    return std::make_shared<Reservation>(id, memberId, itemId, createdAt, expiresOn);
 }
 
 } // namespace library::test

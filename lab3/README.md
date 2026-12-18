@@ -85,6 +85,19 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `DamageReport` | `reportId`, `copyId`, `description`, `reportedOn`, `repairCost`, `resolved` | `isOpen`, `resolve`, `summary` | содержит `LibraryDate`, `Money` |
 | `RestorationJob` | `jobId`, `copyId`, `restorerName`, `startedOn`, `completedOn`, `cost`, `completed` | `complete`, `durationDays`, `isOverdue`, `summary` | содержит `LibraryDate`, `Money` |
 
+### members — читатели и бронирования
+
+| Класс | Поля | Поведения | Связи |
+|---|---|---|---|
+| `LibraryCard` | `cardNumber`, `memberId`, `issuedOn`, `expiresOn`, `active` | `isValidOn`, `isExpiredOn`, `renew`, `deactivate`, `activate` | содержит `LibraryDate` |
+| `Member` | `memberId`, `card`, `name`, `address`, `contact`, `status`, `registeredOn` | `borrowLimit`, `loanDays`, `membershipClass`, `discountFine`, `isActive`, `canBorrowOn`, `suspend`, `reinstate`, `close`, `expireCardIfNeeded`, `renewCard`, `updateContact` | содержит `LibraryCard`, `PersonName`, `Address`, `ContactInfo` |
+| `AdultMember` | `occupation`, `employer` | `isEmployed`, `borrowLimit`, `loanDays`, `membershipClass` | наследует `Member` |
+| `StudentMember` | `university`, `studentId`, `discountRate` | `borrowLimit`, `loanDays`, `membershipClass`, `discountFine` | наследует `Member` |
+| `ChildMember` | `guardianName`, `guardianContact` | `requiresGuardian`, `borrowLimit`, `loanDays`, `membershipClass` | наследует `Member` |
+| `MemberRegistry` | `members` | `registerMember`, `findById`, `findByCardNumber`, `suspendMember`, `reinstateMember`, `closeMember`, `renewCard`, `activeMembers`, `countByStatus`, `totalMembers`, `clear` | агрегирует `Member` |
+| `Reservation` | `reservationId`, `memberId`, `itemId`, `createdAt`, `expiresOn`, `status` | `isActive`, `markReady`, `fulfill`, `cancel`, `isExpiredOn`, `expireIfDue` | содержит `LibraryDate` |
+| `ReservationQueue` | `reservations` | `addReservation`, `findById`, `cancel`, `markNextReady`, `expireDue`, `hasActiveFor`, `activeCount` | агрегирует `Reservation` |
+
 ## Исключения
 
 Все исключения находятся в `include/library/exceptions/` и наследуются от
@@ -100,6 +113,9 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `InvalidPersonNameException` | пустые имя или фамилия |
 | `InvalidAddressException` | пустые поля адреса |
 | `InvalidInventoryDataException` | некорректные данные экземпляра, полки, отчёта или реставрации |
+| `InvalidMemberDataException` | некорректные данные читателя или библиотечной карты |
+| `MemberNotFoundException` | читатель не найден |
+| `ReservationException` | некорректное состояние или данные бронирования |
 
 ## CI и релиз
 

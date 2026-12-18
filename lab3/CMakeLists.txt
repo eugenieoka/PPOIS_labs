@@ -46,6 +46,14 @@ add_library(library_domain STATIC
     src/inventory/InventoryRegistry.cpp
     src/inventory/DamageReport.cpp
     src/inventory/RestorationJob.cpp
+    src/members/LibraryCard.cpp
+    src/members/Member.cpp
+    src/members/AdultMember.cpp
+    src/members/StudentMember.cpp
+    src/members/ChildMember.cpp
+    src/members/MemberRegistry.cpp
+    src/members/Reservation.cpp
+    src/members/ReservationQueue.cpp
 )
 
 target_include_directories(library_domain
