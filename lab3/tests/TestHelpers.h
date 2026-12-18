@@ -16,6 +16,12 @@
 #include "library/catalog/Periodical.h"
 #include "library/catalog/Publisher.h"
 #include "library/catalog/RareBook.h"
+#include "library/inventory/BookCopy.h"
+#include "library/inventory/Bookcase.h"
+#include "library/inventory/DamageReport.h"
+#include "library/inventory/LibraryHall.h"
+#include "library/inventory/RestorationJob.h"
+#include "library/inventory/Shelf.h"
 
 
 namespace library::test {
@@ -98,6 +104,37 @@ inline std::shared_ptr<ElectronicResource> electronicResource(int64_t id = 5,
     return std::make_shared<ElectronicResource>(
         id, "Digital Encyclopedia", publisher(), genre(), 2025, "English", money(300.0),
         "https://library.example.com/enc", "PDF", 12.5, licenseCount);
+}
+
+inline std::shared_ptr<BookCopy> bookCopy(int64_t id = 1, int64_t itemId = 1,
+                                          const std::string& inventoryNumber = "INV-1",
+                                          CopyCondition condition = CopyCondition::Good,
+                                          const std::string& shelfCode = "S-1") {
+    return std::make_shared<BookCopy>(id, book(itemId), inventoryNumber, condition, shelfCode,
+                                      date());
+}
+
+inline std::shared_ptr<Shelf> shelf(int64_t id = 1, const std::string& code = "S-1",
+                                    int capacity = 2) {
+    return std::make_shared<Shelf>(id, code, capacity);
+}
+
+inline std::shared_ptr<Bookcase> bookcase(int64_t id = 1, const std::string& name = "B-1") {
+    return std::make_shared<Bookcase>(id, name);
+}
+
+inline std::shared_ptr<LibraryHall> libraryHall(int64_t id = 1,
+                                                const std::string& name = "Hall A") {
+    return std::make_shared<LibraryHall>(id, name);
+}
+
+inline std::shared_ptr<DamageReport> damageReport(int64_t id = 1, int64_t copyId = 1) {
+    return std::make_shared<DamageReport>(id, copyId, "Torn page", date(), money(100.0));
+}
+
+inline std::shared_ptr<RestorationJob> restorationJob(int64_t id = 1, int64_t copyId = 1) {
+    return std::make_shared<RestorationJob>(id, copyId, "Ivan Restorer", date(1, 11, 2026),
+                                            money(500.0));
 }
 
 } // namespace library::test

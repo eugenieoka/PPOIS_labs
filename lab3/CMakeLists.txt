@@ -39,6 +39,13 @@ add_library(library_domain STATIC
     src/catalog/ElectronicResource.cpp
     src/catalog/SearchCriteria.cpp
     src/catalog/LibraryCatalog.cpp
+    src/inventory/BookCopy.cpp
+    src/inventory/Shelf.cpp
+    src/inventory/Bookcase.cpp
+    src/inventory/LibraryHall.cpp
+    src/inventory/InventoryRegistry.cpp
+    src/inventory/DamageReport.cpp
+    src/inventory/RestorationJob.cpp
 )
 
 target_include_directories(library_domain

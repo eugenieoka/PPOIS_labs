@@ -73,6 +73,18 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `SearchCriteria` | `keyword`, `authorName`, `genreCode`, `yearFrom`, `yearTo` | `withKeyword`, `withAuthor`, `withGenre`, `withYearRange`, `isEmpty`, `matches`, `describe` | проверяет `CatalogItem` |
 | `LibraryCatalog` | `items` | `addItem`, `removeItem`, `findById`, `findByTitle`, `findByAuthor`, `findByIsbn`, `search`, `countByType`, `totalItems`, `clear` | агрегирует `CatalogItem`, использует `SearchCriteria`, `ISBN` |
 
+### inventory — книжный фонд
+
+| Класс | Поля | Поведения | Связи |
+|---|---|---|---|
+| `BookCopy` | `copyId`, `item`, `inventoryNumber`, `condition`, `status`, `shelfCode`, `acquiredOn` | `isAvailable`, `conditionLabel`, `borrow`, `returnCopy`, `sendToRepair`, `completeRepair`, `markLost`, `withdraw`, `relocate` | ссылается на `CatalogItem`, содержит `LibraryDate` |
+| `Shelf` | `shelfId`, `code`, `capacity`, `copyIds` | `freeSlots`, `isFull`, `contains`, `placeCopy`, `removeCopy` | хранит идентификаторы `BookCopy` |
+| `Bookcase` | `bookcaseId`, `name`, `shelves` | `addShelf`, `findShelfByCode`, `totalCapacity`, `freeCapacity` | содержит `Shelf` |
+| `LibraryHall` | `hallId`, `name`, `bookcases` | `addBookcase`, `findBookcase`, `totalCapacity`, `freeCapacity` | содержит `Bookcase` |
+| `InventoryRegistry` | `copies` | `registerCopy`, `findCopy`, `findCopyByInventoryNumber`, `availableCopiesFor`, `copiesByStatus`, `copiesByCondition`, `relocateCopy`, `markLost`, `countByStatus`, `totalCopies`, `clear` | агрегирует `BookCopy` |
+| `DamageReport` | `reportId`, `copyId`, `description`, `reportedOn`, `repairCost`, `resolved` | `isOpen`, `resolve`, `summary` | содержит `LibraryDate`, `Money` |
+| `RestorationJob` | `jobId`, `copyId`, `restorerName`, `startedOn`, `completedOn`, `cost`, `completed` | `complete`, `durationDays`, `isOverdue`, `summary` | содержит `LibraryDate`, `Money` |
+
 ## Исключения
 
 Все исключения находятся в `include/library/exceptions/` и наследуются от
@@ -87,6 +99,7 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `InvalidContactException` | некорректные email или телефон |
 | `InvalidPersonNameException` | пустые имя или фамилия |
 | `InvalidAddressException` | пустые поля адреса |
+| `InvalidInventoryDataException` | некорректные данные экземпляра, полки, отчёта или реставрации |
 
 ## CI и релиз
 
