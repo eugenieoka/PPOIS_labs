@@ -133,6 +133,16 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `CirculationStatistics` | `totalLoans`, `activeLoans`, `returnedLoans`, `overdueLoans`, `totalRenewals`, `finesIssued`, `outstandingFines`, `collectedFines` | `snapshot`, `overdueRate`, `averageRenewalsPerLoan`, `fineCollectionRate`, `hasOverdueLoans`, `summary` | снимок `CirculationDesk`, `FineLedger` |
 | `LibraryReport` | `title`, `generatedOn`, `collection`, `circulation`, `totalMembers`, `activeMembers` | `generate`, `memberActivityRate`, `availabilityRate`, `fineCollectionRate`, `isHealthy`, `warnings`, `summary` | агрегирует `CollectionStatistics`, `CirculationStatistics`, использует подсистемы библиотеки |
 
+### staff — сотрудники библиотеки
+
+| Класс | Поля | Поведения | Связи |
+|---|---|---|---|
+| `Librarian` | `staffId`, `name`, `contact`, `hireDate`, `active` | `roleName`, `contactLabel`, `deactivate`, `activate`, `isActive` | базовый класс сотрудников, содержит `PersonName`, `ContactInfo`, `LibraryDate` |
+| `Cataloguer` | `cataloguedCount` | `addCatalogItem`, `removeCatalogItem`, `registerCopy`, `roleName` | наследует `Librarian`, использует `LibraryCatalog`, `InventoryRegistry` |
+| `CirculationLibrarian` | `deskNumber`, `processedOperations` | `checkoutFor`, `acceptReturnFor`, `collectFine`, `roleName` | наследует `Librarian`, использует `CirculationDesk`, `FineLedger` |
+| `ChiefLibrarian` | `department`, `approvedRequests` | `approveAcquisition`, `updateDepartment`, `reviewReport`, `roleName` | наследует `Librarian`, использует `AcquisitionsDesk`, `LibraryReport` |
+| `StaffDirectory` | `librarians` | `hire`, `findById`, `findByRole`, `activeStaff`, `deactivate`, `totalStaff`, `clear` | агрегирует `Librarian` |
+
 ## Исключения
 
 Все исключения находятся в `include/library/exceptions/` и наследуются от
@@ -168,6 +178,8 @@ cppcheck --enable=warning,performance,portability --error-exitcode=1 \
 | `AcquisitionException` | некорректные данные или недопустимое состояние заявки на закупку |
 | `InvalidEventException` | некорректные данные или отсутствие события |
 | `InvalidReportException` | некорректные данные или несогласованные показатели отчёта |
+| `InvalidStaffDataException` | некорректные данные сотрудника или недопустимое действие |
+| `StaffNotFoundException` | сотрудник не найден |
 
 ## CI и релиз
 

@@ -74,6 +74,11 @@ add_library(library_domain STATIC
     src/analytics/CirculationStatistics.cpp
     src/analytics/CollectionStatistics.cpp
     src/analytics/LibraryReport.cpp
+    src/staff/Librarian.cpp
+    src/staff/Cataloguer.cpp
+    src/staff/CirculationLibrarian.cpp
+    src/staff/ChiefLibrarian.cpp
+    src/staff/StaffDirectory.cpp
 )
 
 target_include_directories(library_domain

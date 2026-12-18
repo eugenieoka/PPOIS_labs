@@ -37,6 +37,11 @@
 #include "library/engagement/BookReview.h"
 #include "library/engagement/Notification.h"
 #include "library/analytics/LibraryEvent.h"
+#include "library/staff/Cataloguer.h"
+#include "library/staff/ChiefLibrarian.h"
+#include "library/staff/CirculationLibrarian.h"
+#include "library/staff/Librarian.h"
+#include "library/staff/StaffDirectory.h"
 
 
 namespace library::test {
@@ -248,6 +253,21 @@ inline std::shared_ptr<LibraryEvent> libraryEvent(
     int64_t id = 1, EventType type = EventType::LoanCreated, int64_t entityId = 1,
     const std::string& description = "Library event", LibraryDate occurredOn = date()) {
     return std::make_shared<LibraryEvent>(id, type, entityId, description, occurredOn);
+}
+
+inline std::shared_ptr<Cataloguer> cataloguer(int64_t id = 1) {
+    return std::make_shared<Cataloguer>(id, personName(), contact(), date());
+}
+
+inline std::shared_ptr<CirculationLibrarian> circulationLibrarian(
+    int64_t id = 2, const std::string& deskNumber = "D-1") {
+    return std::make_shared<CirculationLibrarian>(id, personName(), contact(), date(),
+                                                  deskNumber);
+}
+
+inline std::shared_ptr<ChiefLibrarian> chiefLibrarian(
+    int64_t id = 3, const std::string& department = "Acquisitions") {
+    return std::make_shared<ChiefLibrarian>(id, personName(), contact(), date(), department);
 }
 
 } // namespace library::test

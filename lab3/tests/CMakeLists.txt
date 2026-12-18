@@ -6,6 +6,7 @@ add_executable(library_tests
     CirculationTest.cpp
     EngagementTest.cpp
     AnalyticsTest.cpp
+    StaffTest.cpp
 )
 
 target_link_libraries(library_tests
