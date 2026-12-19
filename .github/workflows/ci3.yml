@@ -1,0 +1,142 @@
+name: Lab3 CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/lab3-*"
+    paths:
+      - "lab3/**"
+      - ".github/workflows/ci3.yml"
+  pull_request:
+    paths:
+      - "lab3/**"
+      - ".github/workflows/ci3.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Build, test, coverage and lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ gcovr cppcheck
+
+      - name: Configure
+        run: cmake -S lab3 -B build/lab3 -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build
+        run: cmake --build build/lab3 --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build/lab3 --output-on-failure
+
+      - name: Check line coverage
+        run: |
+          gcovr -r . \
+            --filter 'lab3/src/' \
+            --exclude-unreachable-branches \
+            --fail-under-line 90 \
+            --print-summary \
+            --xml coverage.xml \
+            --html-details coverage.html \
+            build/lab3
+
+      - name: Static analysis
+        run: |
+          cppcheck \
+            --enable=warning,performance,portability \
+            --error-exitcode=1 \
+            --std=c++17 \
+            --suppress=missingIncludeSystem \
+            --suppress=useInitializationList \
+            -I lab3/include \
+            lab3/src
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            coverage.xml
+            coverage.html
+            coverage.*.html
+
+  package:
+    name: Package runnable CLI
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      cli_present: ${{ steps.detect.outputs.exists }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect CLI
+        id: detect
+        run: |
+          if [ -f lab3/cli/main.cpp ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install build tools
+        if: steps.detect.outputs.exists == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++
+
+      - name: Configure release build
+        if: steps.detect.outputs.exists == 'true'
+        run: cmake -S lab3 -B build/lab3-release -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build CLI
+        if: steps.detect.outputs.exists == 'true'
+        run: cmake --build build/lab3-release --target library_cli --parallel
+
+      - name: Create archive
+        if: steps.detect.outputs.exists == 'true'
+        run: |
+          mkdir -p dist
+          cp build/lab3-release/library_cli dist/library_cli
+          cp lab3/README.md dist/README.md
+          tar -czf library_cli-linux-x86_64.tar.gz -C dist .
+
+      - name: Upload runnable archive
+        if: steps.detect.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: library_cli-linux-x86_64
+          path: library_cli-linux-x86_64.tar.gz
+
+  release:
+    name: Publish GitHub Release
+    needs: package
+    if: github.event_name == 'push' && needs.package.outputs.cli_present == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download archive
+        uses: actions/download-artifact@v4
+        with:
+          name: library_cli-linux-x86_64
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: lab3-build-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: "Lab3 build #${{ github.run_number }}"
+          prerelease: ${{ github.ref_name != 'main' }}
+          files: library_cli-linux-x86_64.tar.gz
+          generate_release_notes: true
